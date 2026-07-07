@@ -46,6 +46,20 @@ public class LoginValidatorTest {
         boolean result = loginValidator.canLogin("mark", null);
 
         assertThat(result).isFalse();
+    }
+
+    @Test
+    void shouldNotAllowLoginWhenUserNameIsEmpty() {
+        boolean result = loginValidator.canLogin("", "Password123");
+
+        assertThat(result).isFalse();
+    }
+
+        @Test
+        void shouldNotAllowLoginWhenPasswordIsEmpty() {
+            boolean result = loginValidator.canLogin("mark", "");
+
+            assertThat(result).isFalse();
 
     }
 }
