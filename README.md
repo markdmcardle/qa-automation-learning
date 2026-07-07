@@ -104,3 +104,57 @@ repeated setup using `@BeforeEach`, and both positive and negative scenarios.
 ## Goal
 
 Build a portfolio of automated tests covering API and UI automation, structured using Page Object Model and running through GitHub Actions CI.
+
+---
+
+# Week 3 README summary
+
+Add this to your learning notes or README:
+
+```markdown
+# Week 3 Summary: JUnit 5 and Assertions
+
+## Focus
+
+This week focused on writing clean, readable JUnit 5 tests for validation logic.
+
+## What I practised
+
+- Creating test classes
+- Writing clear test method names
+- Using AssertJ assertions
+- Using `@BeforeEach` setup
+- Writing positive tests
+- Writing negative tests
+- Writing boundary tests
+- Writing edge case tests
+- Writing parameterized tests with JUnit 5
+- Running tests with Maven
+
+## What I built
+
+I created a small `UserValidator` class and wrote a JUnit 5 test suite covering email validation, password validation, and balance checks.
+
+## Key learning
+
+Automation is not only about interacting with web pages. Good automation starts with clear, maintainable tests that describe expected behaviour.
+
+## Commands used
+
+```bash
+mvn test
+
+---
+
+# What you should be able to explain after Week 3
+
+By the end of Week 3, you should be able to explain:
+
+## What is a test class?
+
+A test class is a class that contains related automated tests for a specific class or feature.
+
+Example:
+
+```java
+UserValidatorTest
