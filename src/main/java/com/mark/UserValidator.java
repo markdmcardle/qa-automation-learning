@@ -30,4 +30,38 @@ public class UserValidator {
     public boolean hasSufficientBalance(double balance, double purchaseAmount) {
         return balance >= purchaseAmount;
     }
+
+    public ValidationResult validatePassword(String password) {
+        String error = getPasswordValidationError(password);
+        return new ValidationResult(error.isEmpty(), error);
+    }
+
+    public static class ValidationResult {
+        public final boolean valid;
+        public final String errorMessage;
+
+        public ValidationResult(boolean valid, String errorMessage) {
+            this.valid = valid;
+            this.errorMessage = errorMessage;
+        }
+    }
+
+    public String getPasswordValidationError(String password) {
+        if (password == null || password.isBlank()) {
+            return "Password is required";
+        }
+        if (password.length() < 8) {
+            return "Password must be at least 8 characters";
+        }
+        if (password.chars().noneMatch(Character::isUpperCase)) {
+            return "Password must contain an uppercase letter";
+        }
+        if (password.chars().noneMatch(Character::isLowerCase)) {
+            return "Password must contain a lowercase letter";
+        }
+        if (password.chars().noneMatch(Character::isDigit)) {
+            return "Password must contain a number";
+        }
+        return "";
+    }
 }
