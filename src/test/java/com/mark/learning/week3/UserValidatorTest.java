@@ -2,11 +2,14 @@ package com.mark.learning.week3;
 
 import com.mark.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import com.mark.UserValidator.ValidationResult;
+import org.junit.jupiter.api.Nested;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,6 +35,7 @@ class UserValidatorTest {
     */
 
     @Test
+    @DisplayName("A valid password should be accepted")
     void shouldAcceptValidPassword() {
         boolean result = userValidator.isValidPassword("Password123");
 
@@ -50,6 +54,7 @@ class UserValidatorTest {
     */
 
     @Test
+    @DisplayName("A password that is too short should be rejected")
     void shouldRejectPasswordWhenLessThanMinimumLength() {
         boolean result = userValidator.isValidPassword("Pass1");
 
@@ -57,6 +62,7 @@ class UserValidatorTest {
     }
 
     @Test
+    @DisplayName("A purchase should be declined when the balance is too low")
     void shouldReturnFalseWhenBalanceIsInsufficient() {
         boolean result = userValidator.hasSufficientBalance(50.0, 100.0);
 
@@ -65,6 +71,7 @@ class UserValidatorTest {
 
     // --- Boundary tests ---
     @Test
+    @DisplayName("A password of 7 characters should be rejected - one below the minimum")
     void shouldRejectPasswordWhenSevenCharactersLong() {
         boolean result = userValidator.isValidPassword("Pass123");
 
@@ -72,6 +79,7 @@ class UserValidatorTest {
     }
 
     @Test
+    @DisplayName("A password of exactly 8 characters should be accepted - the minimum allowed")
     void shouldAcceptPasswordWhenEightCharactersLong() {
         boolean result = userValidator.isValidPassword("Pass1234");
 
@@ -99,6 +107,7 @@ class UserValidatorTest {
     */
 
     @Test
+    @DisplayName("A purchase should be declined when the balance is just one cent short")
     void shouldReturnFalseWhenBalanceIsOneCentLessThanPurchaseAmount() {
         boolean result = userValidator.hasSufficientBalance(99.99, 100.00);
 
@@ -133,6 +142,7 @@ class UserValidatorTest {
     */
 
     @Test
+    @DisplayName("A null password should be rejected")
     void shouldRejectNullPassword(){
         boolean result = userValidator.isValidPassword(null);
 
@@ -140,6 +150,7 @@ class UserValidatorTest {
     }
 
     @Test
+    @DisplayName("An empty password should be rejected")
     void shouldRejectEmptyPassword(){
         String password = "";
         boolean result = userValidator.isValidPassword(password);
@@ -148,6 +159,7 @@ class UserValidatorTest {
     }
 
     @Test
+    @DisplayName("A password containing only spaces should be rejected")
     void shouldRejectBlankPassword() {
         String password = " ";
         boolean result = userValidator.isValidPassword(password);
@@ -157,6 +169,7 @@ class UserValidatorTest {
 
     // --- Parameterized tests ---
     @ParameterizedTest
+    @DisplayName("A correctly formatted email address should be accepted")
     @ValueSource(strings = {
             "mark@example.com",
             "test.user@gmail.com",
@@ -169,6 +182,7 @@ class UserValidatorTest {
     }
 
     @ParameterizedTest
+    @DisplayName("A badly formatted email address should be rejected")
     @ValueSource(strings = {
             "markexample.com",
             "mark@",
@@ -182,6 +196,7 @@ class UserValidatorTest {
     }
 
     @ParameterizedTest
+    @DisplayName("A null or empty email address should be rejected")
     @NullAndEmptySource
     @ValueSource(strings = {
             "null",
@@ -195,6 +210,7 @@ class UserValidatorTest {
     }
 
     @ParameterizedTest
+    @DisplayName("Balance check should correctly allow or decline a purchase")
     @CsvSource({
             "100.00, 50.00, true",
             "100.00, 100.00, true",
@@ -205,5 +221,104 @@ class UserValidatorTest {
         boolean result = userValidator.hasSufficientBalance(balance, purchaseAmount);
 
         assertThat(result).isEqualTo(expectedResult);
+    }
+
+    // --- Negative tests with error messages ---
+
+    @Test
+    @DisplayName("Leaving the password empty should show 'Password is required'")
+    void shouldReturnErrorWhenPasswordIsNull() {
+        String password = null;
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password is required");
+    }
+
+    @Test
+    @DisplayName("A password of only spaces should show 'Password is required'")
+    void shouldReturnErrorWhenPasswordIsBlank() {
+        String password = " ";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password is required");
+    }
+
+    @Test
+    @DisplayName("A password that is too short should show 'Password must be at least 8 characters'")
+    void shouldReturnErrorWhenPasswordIsTooShort(){
+        String password = "Pass1";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password must be at least 8 characters");
+    }
+
+    @Test
+    @DisplayName("A password with no uppercase letter should show 'Password must contain an uppercase letter'")
+    void shouldReturnErrorWhenPasswordHasNoUppercaseLetter(){
+        String password = "password1";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password must contain an uppercase letter");
+    }
+
+    @Test
+    @DisplayName("A password with no lowercase letter should show 'Password must contain a lowercase letter'")
+    void shouldReturnErrorWhenPasswordHasNoLowercaseLetter(){
+        String password = "PASSWORD1";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password must contain a lowercase letter");
+    }
+
+    @Test
+    @DisplayName("A password with no number should show 'Password must contain a number'")
+    void shouldReturnErrorWhenPasswordHasNoNumber(){
+        String password = "Password";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEqualTo("Password must contain a number");
+    }
+
+    @Test
+    @DisplayName("A valid password should show no error message")
+    void shouldReturnNoErrorWhenPasswordIsValid() {
+        String password = "Password1";
+        String result = userValidator.getPasswordValidationError(password);
+
+        assertThat(result).isEmpty();
+    }
+
+    // --- Stretch task 2: Grouped assertions ---
+
+    @Test
+    @DisplayName("A password that is too short should fail validation and return an error message")
+    void shouldReturnInvalidResultWhenPasswordIsTooShort() {
+        // Arrange
+        String password = "Pass1";
+
+        // Act
+        ValidationResult result = userValidator.validatePassword(password);
+
+        // Assert
+        assertThat(result).satisfies(r -> {
+            assertThat(r.valid).isFalse();
+            assertThat(r.errorMessage).isEqualTo("Password must be at least 8 characters");
+        });
+    }
+
+    @Test
+    @DisplayName("A valid password should pass validation with no error message")
+    void shouldReturnValidResultWhenPasswordIsValid() {
+        // Arrange
+        String password = "Password1";
+
+        // Act
+        ValidationResult result = userValidator.validatePassword(password);
+
+        // Assert
+        assertThat(result).satisfies(r -> {
+            assertThat(r.valid).isTrue();
+            assertThat(r.errorMessage).isEmpty();
+        });
     }
 }
